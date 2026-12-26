@@ -10,8 +10,9 @@ function ThemeProvider({
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="system"
-      enableSystem
+      defaultTheme="light"
+      enableSystem={false}
+      enableColorScheme
       disableTransitionOnChange
       {...props}
     >
@@ -47,7 +48,9 @@ function ThemeHotkey() {
         return
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      // Some synthetic keyboard events (browser extensions, dev overlays,
+      // password managers) don't populate `key`, so guard before using it.
+      if (typeof event.key !== "string" || event.key.toLowerCase() !== "d") {
         return
       }
 
