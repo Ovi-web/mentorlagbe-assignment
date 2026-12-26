@@ -44,6 +44,7 @@ export default function RootLayout({
           <AuthProvider>
             <SiteChrome placement="header" />
             {children}
+            <SiteChrome placement="footer" />
           </AuthProvider>
         </ThemeProvider>
       </body>

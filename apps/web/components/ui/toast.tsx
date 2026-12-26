@@ -8,19 +8,22 @@ export function Toast({
   onDismiss,
 }: {
   message: string
-  tone?: "success" | "danger"
+  tone?: "success" | "warning" | "danger"
   onDismiss: () => void
 }) {
   return (
     <div
-      aria-live={tone === "danger" ? "assertive" : "polite"}
+      aria-live={tone === "danger" || tone === "warning" ? "assertive" : "polite"}
       className="fixed right-4 bottom-4 z-[70] flex max-w-sm items-start gap-3 rounded-lg border border-border bg-surface p-4 text-text shadow-lg"
-      role={tone === "danger" ? "alert" : "status"}
+      role={tone === "danger" || tone === "warning" ? "alert" : "status"}
     >
-      {tone === "danger" ? (
-        <AlertCircle aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-danger" />
-      ) : (
+      {tone === "success" ? (
         <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
+      ) : (
+        <AlertCircle
+          aria-hidden="true"
+          className={tone === "danger" ? "mt-0.5 size-5 shrink-0 text-danger" : "mt-0.5 size-5 shrink-0 text-warning"}
+        />
       )}
       <p className="flex-1 leading-6">{message}</p>
       <button
