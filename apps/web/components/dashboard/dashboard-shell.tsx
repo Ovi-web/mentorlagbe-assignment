@@ -23,8 +23,6 @@ import * as React from "react"
 import { useAuth } from "@/hooks/use-auth"
 import type { DashboardRole, DashboardUser } from "@/lib/dashboard-access"
 import { BrandLogo } from "@/components/brand-logo"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { Toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 
 type DashboardLink = {
@@ -375,11 +373,21 @@ function DashboardToast({
       : notice
 
   return (
-    <Toast
-      message={message}
-      tone={notice === "role-access-denied" ? "warning" : "success"}
-      onDismiss={onDismiss}
-    />
+    <div
+      role="status"
+      className="fixed right-4 bottom-4 z-[70] flex max-w-sm items-start gap-3 rounded-xl border border-brand/20 bg-card px-4 py-3 text-sm text-foreground shadow-xl shadow-black/30"
+    >
+      <span className="mt-0.5 size-2 shrink-0 rounded-full bg-brand" />
+      <p className="flex-1 leading-5">{message}</p>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label="Dismiss notification"
+        className="rounded-md p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+      >
+        <X className="size-4" />
+      </button>
+    </div>
   )
 }
 
@@ -518,7 +526,6 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle />
             <PlanBadge plan={activeUser.plan} />
             <span className="hidden h-8 w-px bg-border sm:block" />
             <div className="hidden min-w-0 text-right sm:block">
