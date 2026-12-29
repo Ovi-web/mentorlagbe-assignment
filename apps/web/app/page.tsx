@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { SiteFooter } from "@/components/site-footer"
 import { CommunityStatsSection } from "@/components/home/community-stats-section"
 import { FeaturedTuitionsSection } from "@/components/home/featured-tuitions-section"
 import { HomeCallToActionSection } from "@/components/home/call-to-action-section"
@@ -17,13 +18,14 @@ export default function Page() {
   return (
     <main className="bg-background text-foreground">
       <HomeHeroSection />
+      <CommunityStatsSection />
       <FeaturedTuitionsSection />
       <HowItWorksSection />
       <SubjectsSection />
-      <CommunityStatsSection />
       <TestimonialsSection />
       <PricingSection />
       <HomeCallToActionSection />
+      <SiteFooter />
     </main>
   )
 }
