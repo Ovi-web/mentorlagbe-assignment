@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { SiteFooter } from "@/components/site-footer"
 import { AboutCallToActionSection } from "@/components/about/call-to-action-section"
 import { FaqSection } from "@/components/about/faq-section"
 import { AboutHeroSection } from "@/components/about/hero-section"
@@ -20,6 +21,7 @@ export default function AboutPage() {
       <AboutProcessSection />
       <FaqSection />
       <AboutCallToActionSection />
+      <SiteFooter />
     </main>
   )
 }
