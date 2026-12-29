@@ -2,49 +2,44 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
+import { useTheme } from "next-themes"
 import { useEffect, useState } from "react"
-import { Menu, X } from "lucide-react"
+import { Menu, Moon, Sun, X } from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import { BrandLogo } from "@/components/brand-logo"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { useAuth, type AuthUser } from "@/hooks/use-auth"
-import { cn } from "@/lib/utils"
 
 const navigationLinks = [
   { label: "Home", href: "/#home" },
-  { label: "Browse Tuitions", href: "/#featured-tuitions" },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Explore Tutors", href: "/tuitions" },
+  { label: "Mentorship Cohorts", href: "/#how-it-works" },
+  { label: "Live Requests", href: "/#featured-tuitions" },
+  { label: "Success Stories", href: "/#about" },
   { label: "About", href: "/about" },
 ]
 
-function isActiveLink(href: string, pathname: string) {
-  if (href === "/#home") return pathname === "/"
-  if (href === "/#featured-tuitions") return pathname.startsWith("/tuitions")
-  return pathname === href || pathname.startsWith(`${href}/`)
-}
+const linkClassName =
+  "text-sm font-medium text-muted-foreground transition-colors hover:text-brand"
 
 export function SiteNavbar() {
   const router = useRouter()
-  const pathname = usePathname()
+  const { resolvedTheme, setTheme } = useTheme()
   const { user, loading, signOut } = useAuth()
+  const [isMounted, setIsMounted] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState("")
+  const isDark = resolvedTheme === "dark"
 
   useEffect(() => {
-    setIsMenuOpen(false)
-  }, [pathname])
+    setIsMounted(true)
+  }, [])
 
-  useEffect(() => {
-    if (!isMenuOpen) return
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsMenuOpen(false)
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [isMenuOpen])
+  function toggleTheme() {
+    setTheme(isDark ? "light" : "dark")
+  }
 
   async function handleSignOut() {
     setIsSigningOut(true)
@@ -65,42 +60,52 @@ export function SiteNavbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-surface">
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-background/85 text-foreground shadow-[0_1px_0_color-mix(in_srgb,var(--brand)_8%,transparent)] backdrop-blur-xl">
       <nav
         aria-label="Main navigation"
-        className="page-container flex h-[72px] items-center justify-between gap-4"
+        className="mx-auto grid h-16 max-w-[1200px] grid-cols-[1fr_auto] items-center px-5 sm:px-7 lg:grid-cols-[auto_1fr_auto]"
       >
         <Link
           aria-label="MentorLagbe home"
-          className="flex w-fit shrink-0 items-center rounded"
+          className="flex w-fit items-center"
           href="/"
         >
-          <BrandLogo loading="eager" />
+          <BrandLogo
+            className="h-9 w-[145px] object-contain"
+            loading="eager"
+          />
         </Link>
 
-        <div className="hidden items-center gap-6 lg:flex">
-          {navigationLinks.map((link) => {
-            const active = isActiveLink(link.href, pathname)
-            return (
-              <Link
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "inline-flex h-[72px] items-center border-b-2 text-base transition-colors",
-                  active
-                    ? "border-primary font-semibold text-primary"
-                    : "border-transparent text-text-muted hover:text-text"
-                )}
-                href={link.href}
-                key={link.label}
-              >
-                {link.label}
-              </Link>
-            )
-          })}
+        <div className="hidden items-center justify-center gap-4 xl:gap-5 lg:flex">
+          {navigationLinks.map((link) => (
+            <Link
+              className={`${linkClassName} whitespace-nowrap text-xs`}
+              href={link.href}
+              key={link.label}
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <ThemeToggle />
+        <div className="hidden items-center gap-2 justify-self-end lg:flex">
+          <Button
+            aria-label={
+              isMounted
+                ? `Switch to ${isDark ? "light" : "dark"} mode`
+                : "Toggle color theme"
+            }
+            className="h-9 w-9 rounded-lg border-border bg-card/90 text-brand hover:bg-brand/15 hover:text-brand"
+            onClick={toggleTheme}
+            size="icon"
+            variant="outline"
+          >
+            {isMounted && isDark ? (
+              <Sun aria-hidden="true" />
+            ) : (
+              <Moon aria-hidden="true" />
+            )}
+          </Button>
           <AccountActions
             loading={loading}
             onSignOut={handleSignOut}
@@ -114,45 +119,49 @@ export function SiteNavbar() {
           aria-controls="mobile-navigation"
           aria-expanded={isMenuOpen}
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          className="lg:hidden"
+          className="justify-self-end border-border bg-muted text-foreground hover:bg-brand/15 hover:text-brand lg:hidden"
           onClick={() => setIsMenuOpen((open) => !open)}
           size="icon"
-          variant="secondary"
+          variant="outline"
         >
-          {isMenuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+          {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </Button>
       </nav>
 
-      {isMenuOpen ? (
+      {isMenuOpen && (
         <div
-          className="border-t border-border bg-surface lg:hidden"
+          className="border-t border-border bg-background px-5 py-5 lg:hidden"
           id="mobile-navigation"
         >
-          <div className="page-container flex flex-col gap-1 py-4">
-            {navigationLinks.map((link) => {
-              const active = isActiveLink(link.href, pathname)
-              return (
-                <Link
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "rounded-lg px-3 py-3 text-base",
-                    active
-                      ? "bg-surface-subtle font-semibold text-primary"
-                      : "text-text hover:bg-surface-subtle"
-                  )}
-                  href={link.href}
-                  key={link.label}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              )
-            })}
-            <div className="mt-3 flex flex-col gap-3 border-t border-border pt-4">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-text">Appearance</span>
-                <ThemeToggle />
-              </div>
+          <div className="mx-auto flex max-w-[1520px] flex-col gap-5">
+            {navigationLinks.map((link) => (
+              <Link
+                className={linkClassName}
+                href={link.href}
+                key={link.label}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <div className="flex flex-col gap-3 border-t border-border pt-4">
+              <Button
+                aria-label={
+                  isMounted
+                    ? `Switch to ${isDark ? "light" : "dark"} mode`
+                    : "Toggle color theme"
+                }
+                className="h-10 w-10 border-border bg-muted text-brand hover:bg-brand/15 hover:text-brand"
+                onClick={toggleTheme}
+                size="icon"
+                variant="outline"
+              >
+                {isMounted && isDark ? (
+                  <Sun aria-hidden="true" />
+                ) : (
+                  <Moon aria-hidden="true" />
+                )}
+              </Button>
               <AccountActions
                 loading={loading}
                 onNavigate={() => setIsMenuOpen(false)}
@@ -165,7 +174,7 @@ export function SiteNavbar() {
             </div>
           </div>
         </div>
-      ) : null}
+      )}
     </header>
   )
 }
@@ -192,32 +201,32 @@ function AccountActions({
       <div
         aria-label="Checking account"
         aria-busy="true"
-        className={cn("flex items-center gap-3", mobile ? "py-2" : "")}
+        className={`flex items-center gap-3 ${mobile ? "py-2" : ""}`}
         role="status"
       >
-        <span className="skeleton size-8 rounded-full" />
-        <span className="skeleton h-5 w-24" />
+        <span className="size-8 animate-pulse rounded-full bg-muted" />
+        <span className="h-4 w-24 animate-pulse rounded bg-muted" />
       </div>
     )
   }
 
   if (!user) {
     return (
-      <div className={cn("flex items-center gap-3", mobile ? "w-full" : "")}>
+      <div className={`flex items-center gap-3 ${mobile ? "w-full" : ""}`}>
         <Button
-          className={mobile ? "flex-1" : undefined}
+          className="h-9 px-3 text-xs text-foreground hover:bg-brand/15 hover:text-brand"
           nativeButton={false}
           render={<Link href="/sign-in" onClick={onNavigate} />}
-          variant="secondary"
+          variant="ghost"
         >
           Sign In
         </Button>
         <Button
-          className={mobile ? "flex-1" : undefined}
+          className={`h-9 rounded-lg bg-brand px-4 text-xs font-medium text-primary-foreground hover:bg-brand/85 ${mobile ? "ml-auto" : ""}`}
           nativeButton={false}
           render={<Link href="/sign-up" onClick={onNavigate} />}
         >
-          Sign Up
+          Get Started
         </Button>
       </div>
     )
@@ -228,41 +237,34 @@ function AccountActions({
 
   return (
     <div
-      className={cn(
-        "flex items-center gap-3",
-        mobile ? "flex-col items-stretch" : ""
-      )}
+      className={`flex items-center gap-3 ${mobile ? "flex-col items-stretch" : ""}`}
     >
       <div className="flex min-w-0 items-center gap-2">
         <UserAvatar user={user} />
-        <span className="max-w-36 truncate text-base font-medium text-text">
+        <span className="max-w-36 truncate text-sm font-medium">
           {user.name}
         </span>
       </div>
-      <div className={cn("flex items-center gap-2", mobile && "flex-col")}>
-        <Button
-          className={mobile ? "w-full" : undefined}
-          nativeButton={false}
-          onClick={onNavigate}
-          render={<Link href={dashboardHref} />}
-          variant="secondary"
-        >
-          Dashboard
-        </Button>
-        <Button
-          className={mobile ? "w-full" : undefined}
-          disabled={signingOut}
-          onClick={onSignOut}
-          variant="ghost"
-        >
-          {signingOut ? "Signing out..." : "Sign Out"}
-        </Button>
-      </div>
-      {signOutError ? (
-        <p className="text-sm font-medium text-danger" role="alert">
+      <Link
+        className={`inline-flex h-10 items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-brand/15 hover:text-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${mobile ? "w-full" : ""}`}
+        onClick={onNavigate}
+        href={dashboardHref}
+      >
+        Dashboard
+      </Link>
+      <Button
+        className={mobile ? "w-full" : ""}
+        disabled={signingOut}
+        onClick={onSignOut}
+        variant="ghost"
+      >
+        {signingOut ? "Signing out..." : "Sign Out"}
+      </Button>
+      {signOutError && (
+        <p className="text-sm text-destructive" role="alert">
           {signOutError}
         </p>
-      ) : null}
+      )}
     </div>
   )
 }
@@ -280,7 +282,7 @@ function UserAvatar({ user }: { user: AuthUser }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-semibold text-on-primary"
+      className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand/15 text-xs font-semibold text-brand"
     >
       {user.image ? (
         <Image

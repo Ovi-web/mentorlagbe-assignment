@@ -15,13 +15,13 @@ export function BrandLogo({
     return (
       <span
         className={cn(
-          "relative block size-9 shrink-0 overflow-hidden rounded",
+          "relative block size-9 shrink-0 overflow-hidden",
           className
         )}
       >
         <Image
           alt="MentorLagbe"
-          className="absolute top-0 left-0 h-full w-auto max-w-none object-contain object-left"
+          className="site-logo absolute top-0 left-0 h-full w-auto max-w-none"
           loading={loading}
           src={logo}
         />
@@ -32,7 +32,7 @@ export function BrandLogo({
   return (
     <Image
       alt="MentorLagbe"
-      className={cn("h-10 w-auto object-contain", className)}
+      className={cn("site-logo", className)}
       loading={loading}
       src={logo}
     />
