@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { SiteFooter } from "@/components/site-footer"
 import authImage from "@/app/images/online-tutoring-session.jpg"
 
 export default function AuthLayout({
@@ -39,6 +40,7 @@ export default function AuthLayout({
           <div className="relative flex justify-center">{children}</div>
         </div>
       </main>
+      <SiteFooter />
     </>
   )
 }
