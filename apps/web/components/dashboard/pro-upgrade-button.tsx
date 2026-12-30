@@ -2,7 +2,9 @@
 
 import { ArrowRight, Loader2 } from "lucide-react"
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
+import { BackendRequestError } from "@/lib/client-api"
 import { createCheckoutSession } from "@/lib/payments"
 import { cn } from "@/lib/utils"
 
@@ -17,6 +19,7 @@ export default function ProUpgradeButton({
   label?: string
   className?: string
 }) {
+  const router = useRouter()
   const { user, loading: authLoading } = useAuth()
   const [authReady, setAuthReady] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
@@ -28,7 +31,11 @@ export default function ProUpgradeButton({
 
   async function upgrade() {
     if (!authReady || authLoading || loading) return
-    if (!user || user.role !== role) {
+    if (!user) {
+      router.push("/sign-in")
+      return
+    }
+    if (user.role !== role) {
       setError("Sign in with the correct account to start checkout.")
       return
     }
@@ -40,6 +47,10 @@ export default function ProUpgradeButton({
       const checkout = await createCheckoutSession()
       window.location.assign(checkout.url)
     } catch (cause) {
+      if (cause instanceof BackendRequestError && cause.status === 401) {
+        router.push("/sign-in")
+        return
+      }
       setError(
         cause instanceof Error ? cause.message : "Could not start checkout."
       )

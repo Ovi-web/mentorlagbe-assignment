@@ -1,4 +1,5 @@
 import { auth, ensureAuthUserFields } from "@/lib/auth"
+import { createBackendToken } from "@/lib/backend-token"
 import type { DashboardRole } from "@/lib/dashboard-role"
 
 const backendBaseUrl =
@@ -131,6 +132,23 @@ export async function proxyBackendRequest(
       )
     }
 
+    let backendToken: string | null = null
+    if (session && access !== "public") {
+      if (!userFields) {
+        return Response.json(
+          { message: "Authentication service is unavailable." },
+          { status: 500 }
+        )
+      }
+      backendToken = createBackendToken(session.user, userFields)
+      if (!backendToken) {
+        return Response.json(
+          { message: "Authentication service is not configured." },
+          { status: 500 }
+        )
+      }
+    }
+
     if (
       request.method !== "GET" &&
       request.method !== "HEAD" &&
@@ -154,6 +172,7 @@ export async function proxyBackendRequest(
     if (cookie) headers.set("cookie", cookie)
     if (contentType) headers.set("content-type", contentType)
     headers.set("accept", "application/json")
+    if (backendToken) headers.set("authorization", `Bearer ${backendToken}`)
 
     const body =
       request.method === "GET" || request.method === "HEAD"

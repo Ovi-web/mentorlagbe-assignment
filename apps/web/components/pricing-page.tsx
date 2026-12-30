@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation"
 import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/use-auth"
+import { BackendRequestError } from "@/lib/client-api"
 import { createCheckoutSession } from "@/lib/payments"
 import { cn } from "@/lib/utils"
 
@@ -258,7 +259,7 @@ function ProCard({
 
   async function upgrade() {
     if (!user) {
-      router.push(plan.href)
+      router.push("/sign-in")
       return
     }
 
@@ -275,6 +276,10 @@ function ProCard({
       const checkout = await createCheckoutSession()
       window.location.assign(checkout.url)
     } catch (cause) {
+      if (cause instanceof BackendRequestError && cause.status === 401) {
+        router.push("/sign-in")
+        return
+      }
       setError(
         cause instanceof Error ? cause.message : "Could not start checkout."
       )
