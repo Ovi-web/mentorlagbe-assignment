@@ -13,10 +13,8 @@ import { useAuth, type AuthUser } from "@/hooks/use-auth"
 
 const navigationLinks = [
   { label: "Home", href: "/#home" },
-  { label: "Explore Tutors", href: "/tuitions" },
-  { label: "Mentorship Cohorts", href: "/#how-it-works" },
-  { label: "Live Requests", href: "/#featured-tuitions" },
-  { label: "Success Stories", href: "/#about" },
+  { label: "Browse Tuitions", href: "/tuitions" },
+  { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
 ]
 
@@ -226,7 +224,7 @@ function AccountActions({
           nativeButton={false}
           render={<Link href="/sign-up" onClick={onNavigate} />}
         >
-          Get Started
+          Sign Up
         </Button>
       </div>
     )
