@@ -686,5 +686,8 @@ function formatDate(value: unknown) {
   const date = value instanceof Date ? value : new Date(value)
   return Number.isNaN(date.getTime())
     ? "—"
-    : new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(date)
+    : new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeZone: "UTC",
+      }).format(date)
 }

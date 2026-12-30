@@ -54,6 +54,7 @@ function formatDate(value: unknown) {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   }).format(date)
 }
 

@@ -8,7 +8,7 @@ export default async function DashboardProfilePage() {
   if (!user) redirect("/sign-in")
   return (
     <DashboardShell user={user}>
-      <ProfileForm />
+      <ProfileForm initialUser={user} />
     </DashboardShell>
   )
 }

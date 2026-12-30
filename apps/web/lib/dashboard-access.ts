@@ -17,6 +17,8 @@ export interface DashboardUser {
   image: string | null
   role: DashboardRole
   plan: "free" | "pro"
+  phoneNumber: string
+  bio: string
 }
 
 export async function getDashboardUser(): Promise<DashboardUser | null> {
@@ -36,6 +38,8 @@ export async function getDashboardUser(): Promise<DashboardUser | null> {
     image: session.user.image ?? null,
     role,
     plan: fields.plan,
+    phoneNumber: fields.phoneNumber,
+    bio: fields.bio,
   }
 }
 

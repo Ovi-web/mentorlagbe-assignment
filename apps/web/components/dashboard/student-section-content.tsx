@@ -28,7 +28,10 @@ function formatDate(value: string | null) {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? "Date not available"
-    : new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date)
+    : new Intl.DateTimeFormat("en", {
+        dateStyle: "medium",
+        timeZone: "UTC",
+      }).format(date)
 }
 
 function ErrorNotice({

@@ -401,8 +401,8 @@ export function DashboardShell({
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { user: sessionUser, signOut } = useAuth()
-  const activeUser = sessionUser ? { ...user, ...sessionUser } : user
+  const { user: sessionUser, loading: authLoading, signOut } = useAuth()
+  const [activeUser, setActiveUser] = React.useState(user)
   const [collapsed, setCollapsed] = React.useState(false)
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const [localNotice, setLocalNotice] = React.useState<string | null>(null)
@@ -420,6 +420,12 @@ export function DashboardShell({
         : (currentLink?.label ??
           pathname.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ") ??
           "Dashboard")
+
+  React.useEffect(() => {
+    if (!authLoading && sessionUser) {
+      setActiveUser({ ...user, ...sessionUser })
+    }
+  }, [authLoading, sessionUser, user])
 
   React.useEffect(() => {
     if (!mobileOpen) return

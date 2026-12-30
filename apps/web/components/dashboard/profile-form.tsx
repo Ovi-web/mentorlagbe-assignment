@@ -16,6 +16,7 @@ import { Button } from "@workspace/ui/components/button"
 import { useAuth } from "@/hooks/use-auth"
 import { authClient } from "@/lib/auth-client"
 import { uploadImageFile } from "@/lib/client-api"
+import type { DashboardUser } from "@/lib/dashboard-access"
 
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024
 const AVATAR_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"]
@@ -32,12 +33,17 @@ function initials(name: string) {
   )
 }
 
-export default function ProfileForm() {
+export default function ProfileForm({
+  initialUser,
+}: {
+  initialUser: DashboardUser
+}) {
   const { user, refresh } = useAuth()
   const avatarInput = React.useRef<HTMLInputElement>(null)
-  const [name, setName] = React.useState(user?.name ?? "")
-  const [phoneNumber, setPhoneNumber] = React.useState(user?.phoneNumber ?? "")
-  const [bio, setBio] = React.useState(user?.bio ?? "")
+  const [profileUser, setProfileUser] = React.useState(initialUser)
+  const [name, setName] = React.useState(initialUser.name)
+  const [phoneNumber, setPhoneNumber] = React.useState(initialUser.phoneNumber)
+  const [bio, setBio] = React.useState(initialUser.bio)
   const [avatar, setAvatar] = React.useState<string | null>(null)
   const [uploadingAvatar, setUploadingAvatar] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -45,9 +51,11 @@ export default function ProfileForm() {
   const [message, setMessage] = React.useState("")
 
   React.useEffect(() => {
-    setName(user?.name ?? "")
-    setPhoneNumber(user?.phoneNumber ?? "")
-    setBio(user?.bio ?? "")
+    if (!user) return
+    setProfileUser(user)
+    setName(user.name)
+    setPhoneNumber(user.phoneNumber)
+    setBio(user.bio)
     setAvatar(null)
   }, [user])
 
@@ -118,9 +126,10 @@ export default function ProfileForm() {
     }
   }
 
-  const avatarSource = avatar ?? user?.image
-  const roleLabel = user?.role === "tutor" ? "Tutor" : user?.role
-  const planLabel = user?.plan === "pro" ? "PRO Plan" : user ? "FREE Plan" : "—"
+  const avatarSource = avatar ?? profileUser.image
+  const roleLabel =
+    profileUser.role === "tutor" ? "Tutor" : profileUser.role
+  const planLabel = profileUser.plan === "pro" ? "PRO Plan" : "FREE Plan"
 
   return (
     <section className="mx-auto w-full max-w-lg">
@@ -141,7 +150,7 @@ export default function ProfileForm() {
           <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-brand/10 bg-brand text-xl font-semibold text-primary-foreground">
             {avatarSource ? (
               <Image
-                alt={`${user?.name ?? "Profile"} photo`}
+                alt={`${profileUser.name || "Profile"} photo`}
                 className="object-cover"
                 fill
                 sizes="80px"
@@ -149,7 +158,7 @@ export default function ProfileForm() {
                 unoptimized
               />
             ) : (
-              initials(user?.name ?? "")
+              initials(profileUser.name)
             )}
           </div>
           <div className="min-w-0 flex-1">
@@ -169,7 +178,7 @@ export default function ProfileForm() {
             />
             <Button
               className="mt-3"
-              disabled={saving || uploadingAvatar}
+              disabled={saving || uploadingAvatar || !profileUser.id}
               onClick={() => avatarInput.current?.click()}
               type="button"
               variant="outline"
@@ -253,7 +262,7 @@ export default function ProfileForm() {
               autoComplete="email"
               className="h-11 w-full rounded-xl border border-input bg-muted/50 pr-3 pl-10 text-sm text-muted-foreground"
               readOnly
-              value={user?.email ?? ""}
+              value={profileUser.email}
             />
           </span>
         </label>
@@ -294,7 +303,7 @@ export default function ProfileForm() {
         <div className="flex justify-end border-t border-border/70 pt-5">
           <Button
             className="h-10 rounded-xl bg-brand px-5 text-primary-foreground shadow-lg shadow-brand/15 hover:bg-brand/85"
-            disabled={saving || uploadingAvatar || !user}
+            disabled={saving || uploadingAvatar}
             type="submit"
           >
             {saving ? (

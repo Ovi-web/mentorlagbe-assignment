@@ -100,6 +100,7 @@ function formatDate(value: unknown) {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   }).format(date)
 }
 
@@ -803,6 +804,7 @@ function TutorOverview({
             </div>
             <ProUpgradeButton
               role="tutor"
+              plan={plan}
               label="Upgrade — $15/month"
               className="h-9 shrink-0 rounded-lg bg-brand text-xs text-primary-foreground hover:bg-brand/85"
             />
